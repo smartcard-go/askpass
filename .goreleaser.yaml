@@ -1,0 +1,53 @@
+version: 2
+
+project_name: askpass
+
+builds:
+  - id: smartcard-askpass
+    main: ./cmd/smartcard-askpass
+    binary: smartcard-askpass
+    flags: [-trimpath]
+    ldflags: [-s -w -X main.version={{ .Tag }} -X main.commit={{ .ShortCommit }}]
+    env: [CGO_ENABLED=0]
+    goos: [linux, windows, darwin]
+    goarch: [arm64, amd64]
+
+archives:
+  - formats: [tar.gz]
+    files:
+      - LICENSE
+      - README.md
+    name_template: >-
+      smartcard-askpass_{{ title .Os }}_{{- if eq .Arch "amd64" }}x86_64{{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+nfpms:
+  - &package
+    id: deb
+    ids: [smartcard-askpass]
+    package_name: smartcard-askpass
+    file_name_template: "{{ .PackageName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    maintainer: Christopher Lillthors <2980023+christopherL91@users.noreply.github.com>
+    vendor: smartcard-go
+    homepage: https://github.com/smartcard-go/askpass
+    description: Pure-Go native GUI askpass (SSH_ASKPASS / SUDO_ASKPASS / SMARTCARD_ASKPASS) built with MyGo.
+    license: MIT
+    section: utils
+    formats: [deb]
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/smartcard-askpass/LICENSE
+        type: license
+  - <<: *package
+    id: rpm
+    formats: [rpm]
+
+changelog:
+  use: github-native
+
+release:
+  github:
+    owner: smartcard-go
+    name: askpass
